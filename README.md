@@ -7,8 +7,9 @@ Dos servicios Node.js detrás de un único **Application Load Balancer**. Cada `
 | Entrega | Valor |
 |---|---|
 | Repositorio | `https://github.com/AxelYeray/devops-exam` |
-| URL pública (desarrollo) | `http://<ALB_DNS_DESARROLLO>` |
-| URL pública (qa / prod) | `http://<ALB_DNS_QA>` · `http://<ALB_DNS_PROD>` |
+| URL pública (desarrollo) | **http://comercio-desarrollo-alb-1987253217.us-east-2.elb.amazonaws.com** |
+| qa / prod | Mismo Terraform con `envs/qa.tfvars` y `envs/prod.tfvars` (`bash scripts/deploy-cloudshell.sh qa`); no se dejaron encendidos para no generar costo |
+| Región | `us-east-2` (Ohio) |
 
 > **Nota sobre las aplicaciones.** Los archivos `app-ecs.tar.gz` y `app-lambda.zip` no llegaron con el enunciado. Por eso se construyeron dos servicios equivalentes que cumplen los mismos contratos: Node.js sin dependencias externas, los contextos pedidos, `README.md` propio, variables `BASE_PATH`/`APP_ENV` y handler `index.handler`. Si se entregan los originales, basta con reemplazar el contenido de `app-ecs/` y `app-lambda/`. Los buildspecs, Terraform y pipelines no cambian, siempre que se respeten el puerto (`PORT`) y el handler.
 
@@ -275,7 +276,9 @@ git checkout -b feature/prueba desarrollo
 
 ## 11. Ejemplos curl
 
-Reemplazar `$ALB` por el DNS del ALB (`terraform output -raw base_url`).
+```bash
+ALB=http://comercio-desarrollo-alb-1987253217.us-east-2.elb.amazonaws.com
+```
 
 ```bash
 curl -s $ALB/health                # índice: dónde está el health de cada servicio
@@ -328,7 +331,12 @@ Guardar las capturas en `docs/evidencias/`:
 | El pipeline no conectaba con GitHub | La conexión de CodeConnections se crea en estado *PENDING* | Se autoriza una vez en la consola (paso 1) |
 | Un cambio en un servicio redesplegaba el otro | Un trigger por rama dispara todos los pipelines | Pipelines V2 con filtro `file_paths` por carpeta |
 | Rollback de Lambda lento y manual | `$LATEST` no tiene historial | Versiones inmutables con alias `live` y el ALB apuntando al alias |
-| *(agregar aquí lo que surja al desplegar en tu cuenta)* | | |
+| La cuenta solo permite `us-east-2` | La cuenta de AWS está asignada a Ohio; CloudShell y la consola rechazan `us-east-1` | Región por defecto cambiada a `us-east-2` en variables, backends y script |
+| Despliegue sin instalar nada local | No había AWS CLI/Terraform en la PC | `scripts/deploy-cloudshell.sh`: instala Terraform en AWS CloudShell, hace bootstrap y aplica el stack del ambiente |
+| `no space left on device` en CloudShell | El home de CloudShell tiene 1 GB y el provider de AWS pesa ~700 MB (se descargaba dos veces: bootstrap y stack) | `TF_PLUGIN_CACHE_DIR=/tmp/tfcache` (el disco de `/tmp` es más grande) y una sola copia compartida del provider |
+| El script salía con código 141 | `terraform version \| head -1` con `set -o pipefail` → SIGPIPE | Se reemplazó por `terraform version -json \| grep ... \|\| true` |
+| Primera ejecución del pipeline: `PermissionError ... Unable to use Connection` | El pipeline V2 arranca al crearse y la política IAM recién creada aún no se propagaba (consistencia eventual de IAM) | Se relanzó con `aws codepipeline start-pipeline-execution`; la segunda corrida pasó. Mejora: un `time_sleep` en Terraform entre la política y el pipeline |
+| Conexión GitHub quedó `PENDING` | CodeConnections exige un handshake manual en consola | Se autorizó en la consola eligiendo la instalación existente de *AWS Connector for GitHub* |
 
 ## 14. Pregunta: ¿cómo atacarías la liberación en desarrollo, qa y prod?
 

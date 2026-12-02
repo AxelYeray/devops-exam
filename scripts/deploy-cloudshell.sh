@@ -8,6 +8,8 @@ ENV="${1:-desarrollo}"
 REGION="${AWS_REGION:-us-east-2}"
 TF_VERSION="1.13.4"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# El home de CloudShell es de 1 GB: los providers van a /tmp (una sola copia).
+export TF_PLUGIN_CACHE_DIR="${TF_PLUGIN_CACHE_DIR:-/tmp/tfcache}"; mkdir -p "$TF_PLUGIN_CACHE_DIR"
 
 if ! command -v terraform >/dev/null; then
   echo ">> Instalando Terraform $TF_VERSION en ~/bin"
@@ -16,7 +18,7 @@ if ! command -v terraform >/dev/null; then
   unzip -o -q tf.zip -d ~/bin && rm tf.zip
   export PATH="$HOME/bin:$PATH"
 fi
-terraform version | head -1
+terraform version -json | grep -m1 terraform_version || true
 
 echo ">> Fase 1: bootstrap (estado remoto + conexión GitHub)"
 cd "$ROOT/infra/bootstrap"
