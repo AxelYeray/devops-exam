@@ -1,7 +1,7 @@
 # CodeBuild para app-ecs (monorepo: este archivo vive en app-ecs/buildspec.yml).
 #
 # Variables que pone el proyecto de CodeBuild (Terraform, infra/terraform/cicd.tf):
-#   ECR_REPO_URI    URI del repositorio ECR, ej. 123456789012.dkr.ecr.us-east-1.amazonaws.com/app-ecs-desarrollo
+#   ECR_REPO_URI    URI del repositorio ECR, ej. 123456789012.dkr.ecr.us-east-2.amazonaws.com/app-ecs-desarrollo
 #   CONTAINER_NAME  Nombre del contenedor en la task definition (debe coincidir para imagedefinitions.json)
 #   APP_ENV         desarrollo | qa | prod
 # Variable que pasa CodePipeline en la acción de Build:

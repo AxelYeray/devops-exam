@@ -6,7 +6,7 @@ ecs_desired_count       = 2
 
 # Llenar con tus datos (no son secretos):
 github_repo           = "AxelYeray/devops-exam"
-github_connection_arn = "arn:aws:codeconnections:us-east-1:123456789012:connection/REEMPLAZAR"
+github_connection_arn = "arn:aws:codeconnections:us-east-2:123456789012:connection/REEMPLAZAR"
 
 # Opcional HTTPS (dejar vacío para usar solo el DNS del ALB):
 domain_name    = ""
