@@ -1,0 +1,12 @@
+{
+  "name": "app-ecs",
+  "version": "1.0.0",
+  "description": "Servicio de clientes y productos para Amazon ECS (Fargate)",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "engines": { "node": ">=22" }
+}

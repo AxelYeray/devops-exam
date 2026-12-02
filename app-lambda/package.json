@@ -1,0 +1,11 @@
+{
+  "name": "app-lambda",
+  "version": "1.0.0",
+  "description": "Servicio de pedidos y reportes para AWS Lambda",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+    "test": "node test.js"
+  },
+  "engines": { "node": ">=22" }
+}

@@ -1,0 +1,26 @@
+# CodeBuild (etapa Deploy) para app-lambda.
+# Recibe function.zip de la etapa Build, actualiza el código, publica una versión
+# inmutable y mueve el alias "live" (al que apunta el target group del ALB).
+# Rollback = mover el alias a la versión anterior (ver README).
+#
+# Variables del proyecto: FUNCTION_NAME, ALIAS_NAME (live)
+# Variable de la acción:   COMMIT_ID
+version: 0.2
+
+env:
+  shell: bash
+
+phases:
+  build:
+    commands:
+      - COMMIT="${COMMIT_ID:-desconocido}"
+      - aws lambda update-function-code --function-name "$FUNCTION_NAME" --zip-file fileb://function.zip --output text --query 'LastUpdateStatus'
+      - aws lambda wait function-updated-v2 --function-name "$FUNCTION_NAME"
+      - VERSION=$(aws lambda publish-version --function-name "$FUNCTION_NAME" --description "commit ${COMMIT:0:8} build $CODEBUILD_BUILD_NUMBER" --query Version --output text)
+      - echo "Versión publicada $VERSION"
+      - aws lambda update-alias --function-name "$FUNCTION_NAME" --name "$ALIAS_NAME" --function-version "$VERSION" --output text --query 'FunctionVersion'
+      # Smoke test directo contra el alias con un evento estilo ALB.
+      - echo '{"httpMethod":"GET","path":"/health","headers":{},"requestContext":{"elb":{}}}' > event.json
+      - aws lambda invoke --function-name "$FUNCTION_NAME:$ALIAS_NAME" --payload fileb://event.json out.json > /dev/null
+      - cat out.json
+      - grep -q '"statusCode":200' out.json

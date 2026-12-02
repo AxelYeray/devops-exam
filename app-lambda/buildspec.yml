@@ -1,0 +1,21 @@
+# CodeBuild (etapa Build) para app-lambda: prueba y empaqueta la función.
+# Genera function.zip como artefacto; la etapa Deploy (buildspec-deploy.yml) lo publica.
+version: 0.2
+
+env:
+  shell: bash
+
+phases:
+  build:
+    commands:
+      - cd "$CODEBUILD_SRC_DIR/app-lambda"
+      - node test.js
+      # Solo el código de la función; sin pruebas ni docs.
+      - zip -j "$CODEBUILD_SRC_DIR/function.zip" index.js package.json
+      - cp buildspec-deploy.yml "$CODEBUILD_SRC_DIR/buildspec-deploy.yml"
+      - unzip -l "$CODEBUILD_SRC_DIR/function.zip"
+
+artifacts:
+  files:
+    - function.zip
+    - buildspec-deploy.yml

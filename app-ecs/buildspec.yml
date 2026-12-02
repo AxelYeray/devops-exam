@@ -1,0 +1,43 @@
+# CodeBuild para app-ecs (monorepo: este archivo vive en app-ecs/buildspec.yml).
+#
+# Variables que pone el proyecto de CodeBuild (Terraform, infra/terraform/cicd.tf):
+#   ECR_REPO_URI    URI del repositorio ECR, ej. 123456789012.dkr.ecr.us-east-1.amazonaws.com/app-ecs-desarrollo
+#   CONTAINER_NAME  Nombre del contenedor en la task definition (debe coincidir para imagedefinitions.json)
+#   APP_ENV         desarrollo | qa | prod
+# Variable que pasa CodePipeline en la acción de Build:
+#   COMMIT_ID       #{SourceVariables.CommitId}
+#
+# Etiquetas que se publican (nunca solo "latest"):
+#   <commit corto>        -> inmutable, es la que se despliega
+#   <APP_ENV>-latest      -> referencia de conveniencia por ambiente
+version: 0.2
+
+env:
+  shell: bash
+
+phases:
+  pre_build:
+    commands:
+      - echo "Pruebas unitarias de app-ecs"
+      - cd "$CODEBUILD_SRC_DIR/app-ecs" && node test.js
+      - COMMIT="${COMMIT_ID:-${CODEBUILD_RESOLVED_SOURCE_VERSION:-build-$CODEBUILD_BUILD_NUMBER}}"
+      - IMAGE_TAG="$(echo "$COMMIT" | cut -c1-8)"
+      - echo "IMAGE_TAG=$IMAGE_TAG"
+      - REGISTRY="${ECR_REPO_URI%%/*}"
+      - aws ecr get-login-password --region "$AWS_DEFAULT_REGION" | docker login --username AWS --password-stdin "$REGISTRY"
+  build:
+    commands:
+      - cd "$CODEBUILD_SRC_DIR/app-ecs"
+      - docker build --pull --build-arg APP_VERSION="$IMAGE_TAG" -t "$ECR_REPO_URI:$IMAGE_TAG" .
+      - docker tag "$ECR_REPO_URI:$IMAGE_TAG" "$ECR_REPO_URI:$APP_ENV-latest"
+  post_build:
+    commands:
+      - docker push "$ECR_REPO_URI:$IMAGE_TAG"
+      - docker push "$ECR_REPO_URI:$APP_ENV-latest"
+      # Artefacto que consume la acción "Amazon ECS" de CodePipeline.
+      - printf '[{"name":"%s","imageUri":"%s"}]' "$CONTAINER_NAME" "$ECR_REPO_URI:$IMAGE_TAG" > "$CODEBUILD_SRC_DIR/imagedefinitions.json"
+      - cat "$CODEBUILD_SRC_DIR/imagedefinitions.json"
+
+artifacts:
+  files:
+    - imagedefinitions.json

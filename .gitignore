@@ -1,0 +1,18 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfplan
+infra/terraform/.build/
+# Nunca subir credenciales
+*.pem
+*.key
+.env
+.env.*
+credentials*
+# SO / editores
+.DS_Store
+Thumbs.db
+.vscode/
+node_modules/

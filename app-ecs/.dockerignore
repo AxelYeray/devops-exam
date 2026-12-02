@@ -1,0 +1,6 @@
+node_modules
+test.js
+buildspec.yml
+README.md
+Dockerfile
+.dockerignore
