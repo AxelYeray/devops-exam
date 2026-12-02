@@ -301,23 +301,25 @@ curl -si $ALB/api/clientes | grep -i x-service   # cabecera X-Service indica qu�
 
 ## 12. Evidencias
 
-Guardar las capturas en `docs/evidencias/`:
+Capturas tomadas del ambiente `desarrollo` desplegado en `us-east-2`.
 
-| Evidencia | Archivo |
-|---|---|
-| Pipeline `app-ecs` exitoso (Source → Build → Deploy en verde) | `docs/evidencias/pipeline-ecs.png` |
-| Pipeline `app-lambda` exitoso | `docs/evidencias/pipeline-lambda.png` |
-| Servicio ECS con tareas *Running* y despliegue *Completed* | `docs/evidencias/ecs-service.png` |
-| Target group ECS en estado *healthy* | `docs/evidencias/tg-ecs-healthy.png` |
-| Target group Lambda en estado *healthy* | `docs/evidencias/tg-lambda-healthy.png` |
-| Logs de CodeBuild en CloudWatch | `docs/evidencias/codebuild-logs.png` |
-| Salida del smoke test | `docs/evidencias/smoke-test.png` |
+**Pipeline app-ecs:** Source, Build y Deploy en verde.
+![Pipeline ECS](docs/evidencias/pipeline-ecs.jpg)
 
-![Pipeline ECS](docs/evidencias/pipeline-ecs.png)
-![Pipeline Lambda](docs/evidencias/pipeline-lambda.png)
-![ECS service](docs/evidencias/ecs-service.png)
-![TG ECS](docs/evidencias/tg-ecs-healthy.png)
-![TG Lambda](docs/evidencias/tg-lambda-healthy.png)
+**Pipeline app-lambda:** Source, Build y Deploy (CodeBuild: versión + alias `live`) en verde.
+![Pipeline Lambda](docs/evidencias/pipeline-lambda.jpg)
+
+**Servicio ECS saludable:** 1/1 tarea en ejecución, despliegue realizado correctamente y target 1 con estado correcto.
+![ECS service](docs/evidencias/ecs-service.jpg)
+
+**Target group ECS** (`/health`, puerto 3000): **Healthy**.
+![TG ECS](docs/evidencias/tg-ecs-healthy.jpg)
+
+**Target group Lambda** (alias `live`): **Healthy**.
+![TG Lambda](docs/evidencias/tg-lambda-healthy.jpg)
+
+**Smoke test contra el ALB:** los 12 contextos responden 200 y cada `/health` identifica a su servicio.
+![Smoke test](docs/evidencias/smoke-test.jpg)
 
 ## 13. Problemas encontrados y cómo se resolvieron
 
